@@ -4,7 +4,7 @@ A small media server for the home network, made for the first Raspberry Pi Zero 
 
 ![The home page of Kinora](docs/home.jpg)
 
-- **Small.** One program of 4 MB, written in Rust, with SQLite and the whole web page inside. It needs nothing else on the Pi.
+- **Small.** One program of 4 to 7 MB, written in Rust, with SQLite and the whole web page inside. [Download it](#download-and-run) and run it; it needs nothing else.
 - **Little memory.** About 3 MB, also with 1,000 movies, three viewers and an upload at once.
 - **Upload in the browser**, with cover, director, genres and story. A broken upload goes on where it stopped.
 - **Series.** The parts of a series stand together, and at the end of one Kinora offers the next.
@@ -14,59 +14,42 @@ A small media server for the home network, made for the first Raspberry Pi Zero 
 
 Kinora never converts a movie, because the Pi is too slow for that. MP4 files with H.264 and AAC play everywhere.
 
-> The memory numbers come from a 64-bit Linux container. The program for the Pi Zero W has passed its checks on an emulated processor, but nobody has measured it on a real Pi yet. [Measure](#measure) shows how to do that.
+> The memory numbers come from a 64-bit Linux container. All programs in `dist` pass the tests: those for Mac and 64-bit ARM on a real processor, the others on an emulated one. Nobody has measured Kinora on a real Pi yet. [Measure](#measure) shows how to do that.
 
 | | |
 |---|---|
 | ![A movie with its series](docs/movie.jpg) | ![The player](docs/player.jpg) |
 | ![Editing a movie](docs/edit.jpg) | <img src="docs/phone.jpg" alt="The home page on a phone" width="260"> |
 
-## Try it on your computer
+## Download and run
 
-You need [Rust](https://rustup.rs) and a C compiler, on macOS or Linux.
+The folder [`dist`](dist) holds finished programs. You don't need to build or install anything else. Paste this on the computer that keeps the movies; it picks the right program by itself:
 
 ```sh
-KINORA_PASSWORD='your password' cargo run --release
+mkdir -p ~/kinora && cd ~/kinora
+curl -fL -o kinora "https://github.com/ElmanAASTANOV/Kinora/raw/main/dist/kinora-$(uname -s)-$(uname -m)"
+chmod +x kinora
+KINORA_PASSWORD='your password' ./kinora
 ```
 
-Open <http://localhost:4700>. Upload a movie there, or copy one into the new folder `movies`.
+Open `http://localhost:4700` on the same computer, or `http://raspberrypi.local:4700` from another one, with the name or address of yours. Upload a movie there, or copy one into the new folder `~/kinora/movies`. Ctrl+C stops Kinora.
 
-## Put it on a Raspberry Pi
-
-### Build
-
-Build it on your computer; the Pi is too slow. You need Rust from [rustup](https://rustup.rs) and [zig](https://ziglang.org/download/), which compiles the C parts.
-
-| Raspberry Pi | Target |
+| Computer | Program |
 |---|---|
-| Zero W, 1, and any other with a 32-bit system | `arm-unknown-linux-musleabihf` |
-| Zero 2 W, 3, 4, 5 with a 64-bit system | `aarch64-unknown-linux-musl` |
+| Raspberry Pi Zero, Zero W, 1 | [`kinora-Linux-armv6l`](dist/kinora-Linux-armv6l) |
+| Raspberry Pi Zero 2 W, 3, 4, 5 with a 64-bit system | [`kinora-Linux-aarch64`](dist/kinora-Linux-aarch64) |
+| Raspberry Pi 2, and Zero 2 W, 3, 4 with a 32-bit system | [`kinora-Linux-armv7l`](dist/kinora-Linux-armv7l) |
+| Linux on a PC, laptop, NAS or server with an Intel or AMD processor | [`kinora-Linux-x86_64`](dist/kinora-Linux-x86_64) |
+| Linux on any other 64-bit ARM computer | [`kinora-Linux-aarch64`](dist/kinora-Linux-aarch64) |
+| Mac with an M1 or newer, macOS 11 or newer | [`kinora-Darwin-arm64`](dist/kinora-Darwin-arm64) |
 
-```sh
-rustup target add arm-unknown-linux-musleabihf
-cargo build --release --target arm-unknown-linux-musleabihf
-```
+If you are not sure, `uname -m` prints the last part of the name. The Linux programs run on every distribution, because they bring all they need. `dist/SHA256SUMS` holds their checksums.
 
-Use plain `cargo build`, not `cargo zigbuild`: with zig 0.17, the latter adds a memory manager that loses about 5 KB with every connection.
+**On a Mac**, download it with `curl` as above. If you download it with a browser, macOS blocks it, because Apple has not checked it; `xattr -d com.apple.quarantine kinora` lifts that.
 
-### Install
+### Start it with the computer
 
-These steps assume the user `pi` and the name `raspberrypi`. Change both if yours differ.
-
-```sh
-ssh pi@raspberrypi.local mkdir -p kinora
-scp target/arm-unknown-linux-musleabihf/release/kinora pi@raspberrypi.local:kinora/
-ssh pi@raspberrypi.local
-```
-
-Now on the Pi, try it first, and stop it with Ctrl+C:
-
-```sh
-cd ~/kinora
-KINORA_PASSWORD='your password' ./kinora      # http://raspberrypi.local:4700
-```
-
-### Start it with the Pi
+This is for a Raspberry Pi or another Linux with systemd. It assumes the user `pi`; change the name if yours differs.
 
 Put the password into `/home/pi/kinora/settings`, one line, and let only yourself read it with `chmod 600 settings`:
 
@@ -97,7 +80,13 @@ sudo systemctl enable --now kinora
 journalctl -u kinora      # what it says
 ```
 
-To update, stop the service, copy the new program over the old one, and start it again.
+To update, download the new program under another name, move it over the old one, and restart:
+
+```sh
+cd ~/kinora
+curl -fL -o new "https://github.com/ElmanAASTANOV/Kinora/raw/main/dist/kinora-$(uname -s)-$(uname -m)"
+chmod +x new && mv new kinora && sudo systemctl restart kinora
+```
 
 ## Settings
 
@@ -179,13 +168,28 @@ Outside the player the arrow keys walk over the movies.
 | `src/mp4.rs` | Length, size, formats and tags of an MP4, with a few small reads |
 | `src/pictures.rs` | Small WebP copies, made in a separate process so that their memory is given back |
 | `src/nfo.rs` | Reads and changes the `.nfo` files |
-| `tools/cc-pi.sh` | Compiles SQLite and WebP for the Pi with zig |
+| `tools/cc-zig.sh` | Compiles SQLite and WebP for Linux and the Pi with zig |
+| `tools/dist.sh` | Builds the programs in `dist/` |
 | `web/` | The page: plain HTML, CSS and JavaScript. `build.rs` packs it into the program |
 
+## Build it yourself
+
+You need [Rust](https://rustup.rs) and a C compiler, on macOS or Linux.
+
 ```sh
+KINORA_PASSWORD='your password' cargo run --release      # http://localhost:4700
 cargo test
 cargo clippy --all-targets
 ```
+
+To build for a Raspberry Pi or another Linux, you also need [zig](https://ziglang.org/download/), which compiles the C parts. The other targets are in `tools/dist.sh`, which builds all programs in `dist/` on a Mac.
+
+```sh
+rustup target add arm-unknown-linux-musleabihf
+cargo build --release --target arm-unknown-linux-musleabihf      # Raspberry Pi Zero W
+```
+
+Use plain `cargo build`, not `cargo zigbuild`: with zig 0.17, the latter adds a memory manager that loses about 5 KB with every connection.
 
 To build `web/vendor/mediabunny.js` again, copy `tools/mediabunny-entry.js` into an empty folder, and there:
 

@@ -4,6 +4,3 @@ target/
 # your movies, and what Kinora makes from them
 /movies/
 /data/
-
-# programs ready to copy to a Pi
-/dist/
