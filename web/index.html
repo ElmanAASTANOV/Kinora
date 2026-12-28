@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0c0b0d">
+<meta name="color-scheme" content="dark">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Kinora</title>
+<link rel="icon" href="{{icon}}" type="image/svg+xml">
+<link rel="preload" href="{{latin}}" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{{css}}">
+<script src="{{js}}" defer></script>
+</head>
+<body>
+<div id="app">
+<header id="top">
+<a class="logo" href="/" aria-label="Kinora, home"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16.00 10.80L16.00 3.60M17.78 11.11L20.24 4.35M19.34 12.02L23.97 6.50M20.50 13.40L26.74 9.80M21.12 15.10L28.21 13.85M21.12 16.90L28.21 18.15M20.50 18.60L26.74 22.20M19.34 19.98L23.97 25.50M17.78 20.89L20.24 27.65M16.00 21.20L16.00 28.40M14.22 20.89L11.76 27.65M12.66 19.98L8.03 25.50M11.50 18.60L5.26 22.20M10.88 16.90L3.79 18.15M10.88 15.10L3.79 13.85M11.50 13.40L5.26 9.80M12.66 12.02L8.03 6.50M14.22 11.11L11.76 4.35"/></svg><span>kinora</span></a>
+<div class="right">
+<form id="find" role="search"><button type="button" class="icon" aria-label="Search"></button><input type="search" name="q" placeholder="Title, director or genre" aria-label="Search movies" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"></form>
+<a id="up" href="/upload" aria-label="Upload"><span>Upload</span></a>
+</div>
+</header>
+<main id="home"></main>
+<main id="results" hidden></main>
+<main id="desk" hidden></main>
+</div>
+<div id="sheet" hidden></div>
+<div id="player" hidden></div>
+<div id="say" role="status" aria-live="polite"></div>
+<noscript>Kinora needs JavaScript to show and play your movies.</noscript>
+</body>
+</html>
